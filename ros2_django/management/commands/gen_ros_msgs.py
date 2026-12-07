@@ -8,6 +8,7 @@ from django.core.management.base import BaseCommand
 
 from ...models import RosModel
 from ...types import Ros2MsgFieldDef, Ros2SrvDef
+from ...utils import get_app_models
 
 logger = logging.getLogger()
 
@@ -58,11 +59,7 @@ class Command(BaseCommand):
         os.makedirs(output_path / "msg", exist_ok=True)
         os.makedirs(output_path / "srv", exist_ok=True)
 
-        self.all_models = list(apps.get_app_config(options["django_app"]).get_models())
-        for model in self.all_models:
-            if not issubclass(model, RosModel):
-                continue
-
+        for model in get_app_models(options["django_app"]):
             self.gen_msgs(model, output_path)
             for srv in model.services():
                 self.gen_srvs(srv, output_path)

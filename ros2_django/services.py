@@ -1,6 +1,7 @@
 import logging
 from typing import Type, cast, TYPE_CHECKING
 from django.core.exceptions import ObjectDoesNotExist
+from django.contrib.admin.utils import get_model_from_relation
 
 from .types import Ros2SrvDef, RosSearchMeta, Ros2MsgFieldDef
 
@@ -33,7 +34,7 @@ def handle_ros_search(
         if "__" in field_name:
             related = model
             for related_name in field_name.split("__")[:-1]:
-                related = related._meta.get_field(related_name).related_model
+                related = get_model_from_relation(related._meta.get_field(related_name))
                 if related is None:
                     raise Exception(
                         f"Unable to find foreign path for field {field_name}"

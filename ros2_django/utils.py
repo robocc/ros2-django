@@ -83,3 +83,15 @@ def json2ros(json_obj_s, ros_class):
         return out
 
     return obj2ros(json.loads(json_obj_s), ros_class)
+
+
+def get_app_models(app_label):
+    """List all models of app including abstracts"""
+    result = set()
+    from .models import RosModel
+
+    generation = {RosModel}
+    while generation:
+        generation = {sc for c in generation for sc in c.__subclasses__()}
+        result.update([c for c in generation if c._meta.app_label == app_label])
+    return list(result)

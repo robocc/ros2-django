@@ -7,9 +7,10 @@ import traceback
 from django.apps import apps
 from django.conf import settings
 
-from rclpy.node import Node  # type:ignore
+from rclpy.node import Node  # type: ignore
 
 from .models import RosModel
+from .utils import get_app_models
 
 
 class ROS2DjangoNode(Node):
@@ -24,7 +25,7 @@ class ROS2DjangoNode(Node):
 
         pattern = re.compile(r"(?<!^)(?=[A-Z])")
         c = 0
-        for model in apps.get_app_config(django_app).get_models():
+        for model in get_app_models(django_app):
             if not issubclass(model, RosModel):
                 continue
 
